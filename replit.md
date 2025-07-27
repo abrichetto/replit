@@ -1,10 +1,19 @@
-# Repository Analysis and Guide
+# Agentic Quant Platform
 
 ## Overview
-This is a full-stack web application built as a Repository Analysis Tool that analyzes code repositories and generates comprehensive reports. The application follows a modern architecture with a React frontend and Express.js backend, utilizing TypeScript throughout.
+This is a sophisticated agentic quantitative trading platform that combines AI-driven market analysis with comprehensive trading operations. The platform features autonomous trading agents, real-time quantitative analytics, portfolio optimization, and intelligent market monitoring with both granular position-level and macro market-wide views.
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
+Project Focus: Agentic Quant - AI-powered quantitative trading platform with autonomous agents and comprehensive market analytics.
+
+## Key Features
+- Autonomous trading agents with AI-driven decision making
+- Real-time quantitative market analysis and portfolio optimization
+- Comprehensive trader and brokerage management
+- Advanced charting and technical analysis tools
+- Intelligent news sentiment analysis and market impact assessment
+- Risk management and performance analytics
 
 ## System Architecture
 

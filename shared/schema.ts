@@ -1,87 +1,178 @@
 import { z } from "zod";
 
-// Repository Analysis Types
-export const repositoryAnalysisSchema = z.object({
+// Trading Data Types
+export const traderSchema = z.object({
   id: z.string(),
-  repositoryPath: z.string(),
-  projectName: z.string(),
-  analysisDate: z.string(),
-  projectType: z.string(),
-  architecturePattern: z.string(),
-  maturityLevel: z.string(),
-  description: z.string(),
-  findings: z.array(z.string()),
-  recommendations: z.array(z.string()),
-});
-
-export const directoryStructureSchema: z.ZodType<DirectoryStructure> = z.object({
   name: z.string(),
-  type: z.enum(['file', 'directory']),
-  path: z.string(),
-  size: z.number().optional(),
-  children: z.array(z.lazy(() => directoryStructureSchema)).optional(),
+  email: z.string(),
+  brokerage: z.string(),
+  accountType: z.enum(['individual', 'professional', 'institutional']),
+  balance: z.number(),
+  pnl: z.number(),
+  winRate: z.number(),
+  totalTrades: z.number(),
+  status: z.enum(['active', 'inactive', 'suspended']),
+  joinDate: z.string(),
+  lastActive: z.string(),
 });
 
-export const componentAnalysisSchema = z.object({
+export const brokerageSchema = z.object({
+  id: z.string(),
   name: z.string(),
-  type: z.string(),
-  purpose: z.string(),
-  dependencies: z.array(z.string()),
-  relationships: z.array(z.string()),
-  complexity: z.enum(['low', 'medium', 'high']),
+  type: z.enum(['retail', 'institutional', 'crypto', 'forex']),
+  commissionRate: z.number(),
+  marginRate: z.number(),
+  minDeposit: z.number(),
+  tradersCount: z.number(),
+  totalVolume: z.number(),
+  status: z.enum(['active', 'maintenance', 'suspended']),
+  features: z.array(z.string()),
 });
 
-export const architecturePatternSchema = z.object({
+export const stockDataSchema = z.object({
+  symbol: z.string(),
   name: z.string(),
-  implemented: z.boolean(),
-  status: z.enum(['complete', 'partial', 'missing']),
-  description: z.string(),
+  price: z.number(),
+  change: z.number(),
+  changePercent: z.number(),
+  volume: z.number(),
+  marketCap: z.number(),
+  high52Week: z.number(),
+  low52Week: z.number(),
+  pe: z.number().optional(),
+  dividend: z.number().optional(),
+  sector: z.string(),
+  lastUpdated: z.string(),
 });
 
-export const technologyStackSchema = z.object({
-  category: z.string(),
-  technologies: z.array(z.object({
-    name: z.string(),
-    version: z.string().optional(),
-    purpose: z.string(),
+export const newsArticleSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  summary: z.string(),
+  source: z.string(),
+  publishedAt: z.string(),
+  url: z.string(),
+  sentiment: z.enum(['positive', 'neutral', 'negative']),
+  impact: z.enum(['high', 'medium', 'low']),
+  relatedSymbols: z.array(z.string()),
+  category: z.enum(['earnings', 'merger', 'regulatory', 'market', 'economic']),
+});
+
+export const chartDataSchema = z.object({
+  symbol: z.string(),
+  timeframe: z.enum(['1m', '5m', '15m', '1h', '4h', '1d', '1w', '1M']),
+  data: z.array(z.object({
+    timestamp: z.string(),
+    open: z.number(),
+    high: z.number(),
+    low: z.number(),
+    close: z.number(),
+    volume: z.number(),
   })),
 });
 
-export const recommendationSchema = z.object({
+export const portfolioSchema = z.object({
   id: z.string(),
-  title: z.string(),
-  description: z.string(),
-  priority: z.enum(['high', 'medium', 'low']),
-  impact: z.enum(['high', 'medium', 'low']),
-  category: z.string(),
-  effort: z.string(),
+  traderId: z.string(),
+  totalValue: z.number(),
+  cashBalance: z.number(),
+  dayChange: z.number(),
+  dayChangePercent: z.number(),
+  positions: z.array(z.object({
+    symbol: z.string(),
+    quantity: z.number(),
+    avgPrice: z.number(),
+    currentPrice: z.number(),
+    marketValue: z.number(),
+    unrealizedPnL: z.number(),
+    unrealizedPnLPercent: z.number(),
+  })),
+  lastUpdated: z.string(),
 });
 
-export const analysisReportSchema = z.object({
-  overview: repositoryAnalysisSchema,
-  structure: directoryStructureSchema,
-  components: z.array(componentAnalysisSchema),
-  architecturePatterns: z.array(architecturePatternSchema),
-  technologyStack: z.array(technologyStackSchema),
-  recommendations: z.array(recommendationSchema),
-  metrics: z.object({
-    architectureQuality: z.number(),
-    coreComponents: z.number(),
-    priorityIssues: z.number(),
+export const tradingAgentSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.enum(['momentum', 'mean-reversion', 'arbitrage', 'news-sentiment', 'risk-management']),
+  status: z.enum(['active', 'paused', 'learning', 'disabled']),
+  strategy: z.string(),
+  performance: z.object({
+    totalPnL: z.number(),
+    winRate: z.number(),
+    sharpeRatio: z.number(),
+    maxDrawdown: z.number(),
+    tradesExecuted: z.number(),
   }),
+  riskParameters: z.object({
+    maxPositionSize: z.number(),
+    stopLoss: z.number(),
+    takeProfitRatio: z.number(),
+    maxDailyLoss: z.number(),
+  }),
+  assignedCapital: z.number(),
+  lastAction: z.string(),
+  createdAt: z.string(),
+  lastUpdated: z.string(),
 });
 
-export type RepositoryAnalysis = z.infer<typeof repositoryAnalysisSchema>;
-export type DirectoryStructure = z.infer<typeof directoryStructureSchema>;
-export type ComponentAnalysis = z.infer<typeof componentAnalysisSchema>;
-export type ArchitecturePattern = z.infer<typeof architecturePatternSchema>;
-export type TechnologyStack = z.infer<typeof technologyStackSchema>;
-export type Recommendation = z.infer<typeof recommendationSchema>;
-export type AnalysisReport = z.infer<typeof analysisReportSchema>;
-
-export const insertRepositoryAnalysisSchema = repositoryAnalysisSchema.omit({
-  id: true,
-  analysisDate: true,
+export const quantModelSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: z.enum(['price-prediction', 'volatility', 'correlation', 'sentiment', 'risk']),
+  accuracy: z.number(),
+  confidence: z.number(),
+  lastPrediction: z.object({
+    symbol: z.string(),
+    prediction: z.number(),
+    timeframe: z.string(),
+    confidence: z.number(),
+    timestamp: z.string(),
+  }),
+  performance: z.object({
+    accuracy7d: z.number(),
+    accuracy30d: z.number(),
+    mse: z.number(),
+    r2Score: z.number(),
+  }),
+  status: z.enum(['training', 'active', 'calibrating', 'deprecated']),
+  lastTraining: z.string(),
 });
 
-export type InsertRepositoryAnalysis = z.infer<typeof insertRepositoryAnalysisSchema>;
+export const dashboardMetricsSchema = z.object({
+  totalTraders: z.number(),
+  activeTraders: z.number(),
+  activeAgents: z.number(),
+  totalVolume: z.number(),
+  totalPnL: z.number(),
+  avgWinRate: z.number(),
+  topPerformers: z.array(z.string()),
+  topAgents: z.array(z.string()),
+  marketStatus: z.enum(['open', 'closed', 'pre-market', 'after-hours']),
+  riskMetrics: z.object({
+    portfolioVaR: z.number(),
+    totalExposure: z.number(),
+    leverageRatio: z.number(),
+    betaToMarket: z.number(),
+  }),
+  lastUpdated: z.string(),
+});
+
+// Type exports for Trading Data
+export type Trader = z.infer<typeof traderSchema>;
+export type Brokerage = z.infer<typeof brokerageSchema>;
+export type StockData = z.infer<typeof stockDataSchema>;
+export type NewsArticle = z.infer<typeof newsArticleSchema>;
+export type ChartData = z.infer<typeof chartDataSchema>;
+export type Portfolio = z.infer<typeof portfolioSchema>;
+export type TradingAgent = z.infer<typeof tradingAgentSchema>;
+export type QuantModel = z.infer<typeof quantModelSchema>;
+export type DashboardMetrics = z.infer<typeof dashboardMetricsSchema>;
+
+// Insert schemas for creation
+export const insertTraderSchema = traderSchema.omit({ id: true });
+export const insertBrokerageSchema = brokerageSchema.omit({ id: true });
+export const insertNewsArticleSchema = newsArticleSchema.omit({ id: true });
+
+export type InsertTrader = z.infer<typeof insertTraderSchema>;
+export type InsertBrokerage = z.infer<typeof insertBrokerageSchema>;
+export type InsertNewsArticle = z.infer<typeof insertNewsArticleSchema>;
