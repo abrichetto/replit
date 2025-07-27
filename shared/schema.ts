@@ -29,19 +29,45 @@ export const brokerageSchema = z.object({
   features: z.array(z.string()),
 });
 
-export const stockDataSchema = z.object({
+export const assetDataSchema = z.object({
   symbol: z.string(),
   name: z.string(),
+  assetType: z.enum(['stock', 'crypto-perp', 'forex', 'option']),
   price: z.number(),
   change: z.number(),
   changePercent: z.number(),
   volume: z.number(),
-  marketCap: z.number(),
-  high52Week: z.number(),
-  low52Week: z.number(),
+  
+  // Stock-specific fields
+  marketCap: z.number().optional(),
+  high52Week: z.number().optional(),
+  low52Week: z.number().optional(),
   pe: z.number().optional(),
   dividend: z.number().optional(),
-  sector: z.string(),
+  sector: z.string().optional(),
+  
+  // Crypto perpetual futures specific
+  fundingRate: z.number().optional(),
+  openInterest: z.number().optional(),
+  markPrice: z.number().optional(),
+  indexPrice: z.number().optional(),
+  
+  // Forex specific
+  baseCurrency: z.string().optional(),
+  quoteCurrency: z.string().optional(),
+  spread: z.number().optional(),
+  
+  // Options specific
+  underlyingAsset: z.string().optional(),
+  strikePrice: z.number().optional(),
+  expirationDate: z.string().optional(),
+  optionType: z.enum(['call', 'put']).optional(),
+  impliedVolatility: z.number().optional(),
+  delta: z.number().optional(),
+  gamma: z.number().optional(),
+  theta: z.number().optional(),
+  vega: z.number().optional(),
+  
   lastUpdated: z.string(),
 });
 
@@ -52,10 +78,13 @@ export const newsArticleSchema = z.object({
   source: z.string(),
   publishedAt: z.string(),
   url: z.string(),
-  sentiment: z.enum(['positive', 'neutral', 'negative']),
+  sentiment: z.enum(['bullish', 'neutral', 'bearish']),
+  sentimentScore: z.number(), // -1 to 1 scale
   impact: z.enum(['high', 'medium', 'low']),
   relatedSymbols: z.array(z.string()),
-  category: z.enum(['earnings', 'merger', 'regulatory', 'market', 'economic']),
+  category: z.enum(['earnings', 'merger', 'regulatory', 'market', 'economic', 'geopolitical', 'central-bank']),
+  region: z.enum(['global', 'us', 'europe', 'asia', 'crypto']),
+  tags: z.array(z.string()),
 });
 
 export const chartDataSchema = z.object({
@@ -160,7 +189,8 @@ export const dashboardMetricsSchema = z.object({
 // Type exports for Trading Data
 export type Trader = z.infer<typeof traderSchema>;
 export type Brokerage = z.infer<typeof brokerageSchema>;
-export type StockData = z.infer<typeof stockDataSchema>;
+export type AssetData = z.infer<typeof assetDataSchema>;
+export type StockData = AssetData; // Legacy compatibility
 export type NewsArticle = z.infer<typeof newsArticleSchema>;
 export type ChartData = z.infer<typeof chartDataSchema>;
 export type Portfolio = z.infer<typeof portfolioSchema>;

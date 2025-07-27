@@ -4,6 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   TrendingUp, 
   TrendingDown, 
@@ -19,12 +20,23 @@ import {
   Clock,
   Settings,
   Play,
-  Pause
+  Pause,
+  Bitcoin,
+  Globe,
+  Building,
+  Target,
+  RefreshCw,
+  ArrowUpRight,
+  ArrowDownRight,
+  Eye,
+  Newspaper,
+  TrendingUpIcon
 } from "lucide-react";
-import type { DashboardMetrics, Trader, StockData, TradingAgent } from "@shared/schema";
+import type { DashboardMetrics, Trader, AssetData, TradingAgent, NewsArticle } from "@shared/schema";
 
 export default function Home() {
   const [selectedTimeframe, setSelectedTimeframe] = useState("1d");
+  const [selectedAssetType, setSelectedAssetType] = useState("all");
 
   // Fetch dashboard metrics
   const { data: metrics, isLoading: metricsLoading } = useQuery({
@@ -36,60 +48,245 @@ export default function Home() {
     queryKey: ["/api/traders"],
   });
 
-  // Fetch stocks
-  const { data: stocks, isLoading: stocksLoading } = useQuery({
-    queryKey: ["/api/stocks"],
+  // Fetch assets (formerly stocks)
+  const { data: assets, isLoading: assetsLoading } = useQuery({
+    queryKey: ["/api/stocks"], // Keep same endpoint for compatibility
   });
 
-  // Mock trading agents data (would come from API)
+  // Mock comprehensive asset data for all your trading markets
+  const mockAssets: AssetData[] = [
+    // Crypto Perpetual Futures
+    {
+      symbol: "BTCUSDT",
+      name: "Bitcoin Perpetual",
+      assetType: "crypto-perp",
+      price: 43250.80,
+      change: 1420.50,
+      changePercent: 3.39,
+      volume: 2850000000,
+      fundingRate: 0.0001,
+      openInterest: 12500000000,
+      markPrice: 43251.20,
+      indexPrice: 43248.90,
+      lastUpdated: new Date().toISOString()
+    },
+    {
+      symbol: "ETHUSDT",
+      name: "Ethereum Perpetual",
+      assetType: "crypto-perp",
+      price: 2650.45,
+      change: -75.30,
+      changePercent: -2.76,
+      volume: 1650000000,
+      fundingRate: -0.0005,
+      openInterest: 8200000000,
+      markPrice: 2650.78,
+      indexPrice: 2649.12,
+      lastUpdated: new Date().toISOString()
+    },
+    // Forex
+    {
+      symbol: "EURUSD",
+      name: "Euro/US Dollar",
+      assetType: "forex",
+      price: 1.0845,
+      change: 0.0025,
+      changePercent: 0.23,
+      volume: 850000000,
+      baseCurrency: "EUR",
+      quoteCurrency: "USD",
+      spread: 0.0001,
+      lastUpdated: new Date().toISOString()
+    },
+    {
+      symbol: "GBPJPY",
+      name: "British Pound/Japanese Yen",
+      assetType: "forex",
+      price: 187.42,
+      change: -1.25,
+      changePercent: -0.66,
+      volume: 420000000,
+      baseCurrency: "GBP",
+      quoteCurrency: "JPY",
+      spread: 0.02,
+      lastUpdated: new Date().toISOString()
+    },
+    // Stocks
+    {
+      symbol: "AAPL",
+      name: "Apple Inc.",
+      assetType: "stock",
+      price: 195.85,
+      change: 2.45,
+      changePercent: 1.27,
+      volume: 45250000,
+      marketCap: 3050000000000,
+      high52Week: 199.62,
+      low52Week: 164.08,
+      pe: 31.2,
+      dividend: 0.96,
+      sector: "Technology",
+      lastUpdated: new Date().toISOString()
+    },
+    {
+      symbol: "TSLA",
+      name: "Tesla, Inc.",
+      assetType: "stock",
+      price: 248.50,
+      change: -5.25,
+      changePercent: -2.07,
+      volume: 38500000,
+      marketCap: 790000000000,
+      high52Week: 299.29,
+      low52Week: 138.80,
+      pe: 45.8,
+      sector: "Consumer Discretionary",
+      lastUpdated: new Date().toISOString()
+    },
+    // Options
+    {
+      symbol: "AAPL250131C00200000",
+      name: "AAPL Call $200 Jan 31",
+      assetType: "option",
+      price: 2.85,
+      change: 0.15,
+      changePercent: 5.56,
+      volume: 1250,
+      underlyingAsset: "AAPL",
+      strikePrice: 200,
+      expirationDate: "2025-01-31",
+      optionType: "call",
+      impliedVolatility: 28.5,
+      delta: 0.65,
+      gamma: 0.012,
+      theta: -0.08,
+      vega: 0.45,
+      lastUpdated: new Date().toISOString()
+    }
+  ];
+
+  // Mock news with international coverage and sentiment analysis
+  const mockNews: NewsArticle[] = [
+    {
+      id: "1",
+      title: "Fed Signals Potential Rate Cut as Inflation Cools",
+      summary: "Federal Reserve officials hint at dovish policy shift amid declining inflation data",
+      source: "Reuters",
+      publishedAt: new Date(Date.now() - 300000).toISOString(),
+      url: "#",
+      sentiment: "bullish",
+      sentimentScore: 0.7,
+      impact: "high",
+      relatedSymbols: ["SPY", "EURUSD", "BTCUSDT"],
+      category: "central-bank",
+      region: "us",
+      tags: ["monetary-policy", "inflation", "fed"]
+    },
+    {
+      id: "2",
+      title: "China Announces New Crypto Mining Regulations",
+      summary: "Beijing introduces framework for regulated cryptocurrency mining operations",
+      source: "Xinhua",
+      publishedAt: new Date(Date.now() - 900000).toISOString(),
+      url: "#",
+      sentiment: "neutral",
+      sentimentScore: 0.1,
+      impact: "medium",
+      relatedSymbols: ["BTCUSDT", "ETHUSDT"],
+      category: "regulatory",
+      region: "asia",
+      tags: ["crypto", "regulation", "china"]
+    },
+    {
+      id: "3",
+      title: "Tesla Q4 Deliveries Beat Estimates",
+      summary: "Electric vehicle giant reports record quarterly deliveries exceeding analyst expectations",
+      source: "Bloomberg",
+      publishedAt: new Date(Date.now() - 1200000).toISOString(),
+      url: "#",
+      sentiment: "bullish",
+      sentimentScore: 0.8,
+      impact: "high",
+      relatedSymbols: ["TSLA"],
+      category: "earnings",
+      region: "us",
+      tags: ["earnings", "ev", "deliveries"]
+    }
+  ];
+
+  // Enhanced trading agents with multi-asset capabilities
   const mockAgents: TradingAgent[] = [
     {
       id: "1",
-      name: "Momentum Master",
+      name: "Crypto Momentum Master",
       type: "momentum",
       status: "active",
-      strategy: "Follow strong price trends with dynamic position sizing",
+      strategy: "Multi-timeframe momentum in BTC/ETH perps with dynamic funding rate arbitrage",
       performance: {
-        totalPnL: 45230.50,
-        winRate: 72.5,
-        sharpeRatio: 1.85,
-        maxDrawdown: -8.2,
-        tradesExecuted: 156
+        totalPnL: 85420.75,
+        winRate: 74.2,
+        sharpeRatio: 2.15,
+        maxDrawdown: -6.8,
+        tradesExecuted: 342
       },
       riskParameters: {
-        maxPositionSize: 10000,
-        stopLoss: 2.0,
+        maxPositionSize: 50000,
+        stopLoss: 1.5,
         takeProfitRatio: 3.0,
-        maxDailyLoss: 500
+        maxDailyLoss: 2500
       },
-      assignedCapital: 100000,
-      lastAction: "Bought 100 AAPL @ $195.85",
+      assignedCapital: 250000,
+      lastAction: "Long BTCUSDT 0.5 BTC @ $43,251",
       createdAt: "2024-01-15T10:00:00Z",
       lastUpdated: new Date().toISOString()
     },
     {
       id: "2", 
-      name: "Mean Reversion Pro",
-      type: "mean-reversion",
+      name: "Forex Carry Trader",
+      type: "arbitrage",
       status: "active",
-      strategy: "Identify overbought/oversold conditions for contrarian trades",
+      strategy: "Interest rate differentials and correlation analysis across major currency pairs",
       performance: {
-        totalPnL: 32150.75,
-        winRate: 68.3,
-        sharpeRatio: 1.62,
-        maxDrawdown: -12.1,
-        tradesExecuted: 203
+        totalPnL: 42180.30,
+        winRate: 68.9,
+        sharpeRatio: 1.85,
+        maxDrawdown: -4.2,
+        tradesExecuted: 189
       },
       riskParameters: {
-        maxPositionSize: 15000,
-        stopLoss: 1.5,
-        takeProfitRatio: 2.5,
-        maxDailyLoss: 750
+        maxPositionSize: 100000,
+        stopLoss: 0.8,
+        takeProfitRatio: 2.0,
+        maxDailyLoss: 1500
       },
-      assignedCapital: 150000,
-      lastAction: "Sold 200 TSLA @ $248.50",
+      assignedCapital: 200000,
+      lastAction: "Short GBPJPY 50k @ 187.42",
       createdAt: "2024-01-20T14:30:00Z",
       lastUpdated: new Date(Date.now() - 300000).toISOString()
+    },
+    {
+      id: "3",
+      name: "Options Gamma Scalper",
+      type: "mean-reversion",
+      status: "learning",
+      strategy: "Delta-neutral gamma scalping on high-volume tech options with IV rank filtering",
+      performance: {
+        totalPnL: 28750.60,
+        winRate: 71.5,
+        sharpeRatio: 1.62,
+        maxDrawdown: -8.9,
+        tradesExecuted: 156
+      },
+      riskParameters: {
+        maxPositionSize: 25000,
+        stopLoss: 2.0,
+        takeProfitRatio: 1.5,
+        maxDailyLoss: 1000
+      },
+      assignedCapital: 150000,
+      lastAction: "Closed AAPL iron condor +$450",
+      createdAt: "2024-01-25T09:15:00Z",
+      lastUpdated: new Date(Date.now() - 600000).toISOString()
     }
   ];
 
@@ -106,184 +303,260 @@ export default function Home() {
     return new Intl.NumberFormat('en-US').format(num);
   };
 
+  const formatPrice = (price: number, assetType: string) => {
+    if (assetType === 'forex') return price.toFixed(5);
+    if (assetType === 'crypto-perp') return price.toLocaleString('en-US', { minimumFractionDigits: 2 });
+    return price.toFixed(2);
+  };
+
+  const getAssetIcon = (assetType: string) => {
+    switch (assetType) {
+      case 'crypto-perp': return <Bitcoin className="h-4 w-4" />;
+      case 'forex': return <Globe className="h-4 w-4" />;
+      case 'stock': return <Building className="h-4 w-4" />;
+      case 'option': return <Target className="h-4 w-4" />;
+      default: return <BarChart3 className="h-4 w-4" />;
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
-      case 'active': return 'bg-green-100 text-green-800';
-      case 'paused': return 'bg-yellow-100 text-yellow-800';
-      case 'learning': return 'bg-blue-100 text-blue-800';
-      default: return 'bg-gray-100 text-gray-800';
+      case 'active': return 'bg-green-500/20 text-green-400 border-green-500/50';
+      case 'paused': return 'bg-yellow-500/20 text-yellow-400 border-yellow-500/50';
+      case 'learning': return 'bg-blue-500/20 text-blue-400 border-blue-500/50';
+      default: return 'bg-gray-500/20 text-gray-400 border-gray-500/50';
     }
   };
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'active': return <CheckCircle className="h-4 w-4" />;
-      case 'paused': return <Pause className="h-4 w-4" />;
-      case 'learning': return <Clock className="h-4 w-4" />;
-      default: return <AlertTriangle className="h-4 w-4" />;
+      case 'active': return <CheckCircle className="h-3 w-3" />;
+      case 'paused': return <Pause className="h-3 w-3" />;
+      case 'learning': return <Clock className="h-3 w-3" />;
+      default: return <AlertTriangle className="h-3 w-3" />;
     }
   };
 
+  const getSentimentColor = (sentiment: string) => {
+    switch (sentiment) {
+      case 'bullish': return 'text-green-400';
+      case 'bearish': return 'text-red-400';
+      default: return 'text-gray-400';
+    }
+  };
+
+  const filteredAssets = selectedAssetType === 'all' 
+    ? mockAssets 
+    : mockAssets.filter(asset => asset.assetType === selectedAssetType);
+
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-slate-950 text-white">
       {/* Header */}
-      <header className="bg-white border-b border-gray-200 px-6 py-4">
+      <header className="bg-slate-900/80 backdrop-blur-sm border-b border-slate-800 px-6 py-3 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <Brain className="h-8 w-8 text-blue-600" />
-            <h1 className="text-xl font-semibold text-gray-900">Agentic Quant Platform</h1>
-            <Badge className="bg-blue-100 text-blue-800">
-              <Activity className="h-3 w-3 mr-1" />
-              Live Trading
+            <Brain className="h-7 w-7 text-green-400" />
+            <h1 className="text-lg font-bold text-white">Agentic Quant</h1>
+            <Badge className="bg-green-500/20 text-green-400 border-green-500/50 text-xs">
+              <Activity className="h-2.5 w-2.5 mr-1" />
+              Live
             </Badge>
           </div>
           <div className="flex items-center space-x-3">
-            <Badge variant="outline" className="text-green-600 border-green-200">
-              Market Open
+            <Badge variant="outline" className="text-green-400 border-green-500/50 text-xs">
+              Markets Open
             </Badge>
-            <Button variant="outline" size="sm">
-              <Settings className="h-4 w-4 mr-2" />
-              Settings
+            <Button variant="outline" size="sm" className="border-slate-700 text-slate-300">
+              <Settings className="h-3 w-3 mr-1" />
+              Config
             </Button>
           </div>
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto p-6">
-        {/* Dashboard Metrics */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-          {metricsLoading ? (
-            [...Array(4)].map((_, i) => (
-              <Card key={i}>
-                <CardContent className="p-6">
-                  <Skeleton className="h-8 w-full mb-2" />
-                  <Skeleton className="h-4 w-2/3" />
-                </CardContent>
-              </Card>
-            ))
-          ) : (
-            <>
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Total P&L</p>
-                      <p className="text-2xl font-bold text-green-600">
-                        {metrics ? formatCurrency(metrics.totalPnL) : formatCurrency(24000)}
-                      </p>
-                    </div>
-                    <TrendingUp className="h-8 w-8 text-green-600" />
-                  </div>
-                </CardContent>
-              </Card>
+      <div className="max-w-7xl mx-auto p-4 space-y-4">
+        {/* Compact Metrics Grid */}
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-3">
+          <Card className="bg-slate-900/50 border-slate-800 compact">
+            <CardContent className="p-3">
+              <div className="text-xs text-slate-400 mb-1">Total P&L</div>
+              <div className="text-lg font-bold neon-green">
+                {metrics ? formatCurrency(metrics.totalPnL) : formatCurrency(156351)}
+              </div>
+            </CardContent>
+          </Card>
+          
+          <Card className="bg-slate-900/50 border-slate-800 compact">
+            <CardContent className="p-3">
+              <div className="text-xs text-slate-400 mb-1">Active Agents</div>
+              <div className="text-lg font-bold text-blue-400">
+                {metrics?.activeAgents || mockAgents.filter(a => a.status === 'active').length}
+              </div>
+            </CardContent>
+          </Card>
 
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Active Agents</p>
-                      <p className="text-2xl font-bold text-blue-600">
-                        {metrics?.activeAgents || mockAgents.filter(a => a.status === 'active').length}
-                      </p>
-                    </div>
-                    <Bot className="h-8 w-8 text-blue-600" />
-                  </div>
-                </CardContent>
-              </Card>
+          <Card className="bg-slate-900/50 border-slate-800 compact">
+            <CardContent className="p-3">
+              <div className="text-xs text-slate-400 mb-1">Win Rate</div>
+              <div className="text-lg font-bold text-purple-400">
+                {metrics?.avgWinRate ? `${metrics.avgWinRate.toFixed(1)}%` : "71.5%"}
+              </div>
+            </CardContent>
+          </Card>
 
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Win Rate</p>
-                      <p className="text-2xl font-bold text-purple-600">
-                        {metrics?.avgWinRate ? `${metrics.avgWinRate.toFixed(1)}%` : "70.4%"}
-                      </p>
-                    </div>
-                    <BarChart3 className="h-8 w-8 text-purple-600" />
-                  </div>
-                </CardContent>
-              </Card>
+          <Card className="bg-slate-900/50 border-slate-800 compact">
+            <CardContent className="p-3">
+              <div className="text-xs text-slate-400 mb-1">24h Volume</div>
+              <div className="text-lg font-bold text-orange-400">
+                {formatCurrency(5850000000)}
+              </div>
+            </CardContent>
+          </Card>
 
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-gray-600">Daily Volume</p>
-                      <p className="text-2xl font-bold text-orange-600">
-                        {metrics ? formatCurrency(metrics.totalVolume) : formatCurrency(2850000)}
-                      </p>
-                    </div>
-                    <DollarSign className="h-8 w-8 text-orange-600" />
-                  </div>
-                </CardContent>
-              </Card>
-            </>
-          )}
+          <Card className="bg-slate-900/50 border-slate-800 compact">
+            <CardContent className="p-3">
+              <div className="text-xs text-slate-400 mb-1">Portfolio VaR</div>
+              <div className="text-lg font-bold text-red-400">
+                -$28.4k
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-900/50 border-slate-800 compact">
+            <CardContent className="p-3">
+              <div className="text-xs text-slate-400 mb-1">Leverage</div>
+              <div className="text-lg font-bold text-yellow-400">
+                2.3x
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-900/50 border-slate-800 compact">
+            <CardContent className="p-3">
+              <div className="text-xs text-slate-400 mb-1">Sharpe Ratio</div>
+              <div className="text-lg font-bold text-cyan-400">
+                1.87
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-slate-900/50 border-slate-800 compact">
+            <CardContent className="p-3">
+              <div className="text-xs text-slate-400 mb-1">Beta</div>
+              <div className="text-lg font-bold text-indigo-400">
+                1.15
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Trading Agents */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
+          {/* Trading Agents - Compact Version */}
           <div className="lg:col-span-2">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Bot className="h-5 w-5 mr-2 text-blue-600" />
+            <Card className="bg-slate-900/50 border-slate-800">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm flex items-center">
+                  <Bot className="h-4 w-4 mr-2 text-blue-400" />
                   Trading Agents
+                  <Badge className="ml-2 bg-blue-500/20 text-blue-400 text-xs">
+                    {mockAgents.filter(a => a.status === 'active').length} Active
+                  </Badge>
                 </CardTitle>
-                <CardDescription>
-                  Autonomous agents executing quantitative trading strategies
-                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {mockAgents.map((agent) => (
+                  <div key={agent.id} className="border border-slate-800 rounded-lg p-3 bg-slate-800/30">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center space-x-2">
+                        <h3 className="font-semibold text-sm text-white">{agent.name}</h3>
+                        <Badge className={`${getStatusColor(agent.status)} text-xs border`}>
+                          {getStatusIcon(agent.status)}
+                          <span className="ml-1 capitalize">{agent.status}</span>
+                        </Badge>
+                      </div>
+                      <div className="flex space-x-1">
+                        <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                          <Settings className="h-3 w-3" />
+                        </Button>
+                        <Button size="sm" variant="ghost" className="h-6 w-6 p-0">
+                          {agent.status === 'active' ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                        </Button>
+                      </div>
+                    </div>
+                    
+                    <div className="grid grid-cols-4 gap-2 text-xs">
+                      <div>
+                        <div className="text-slate-500">P&L</div>
+                        <div className={`font-semibold ${agent.performance.totalPnL >= 0 ? 'neon-green' : 'neon-red'}`}>
+                          {formatCurrency(agent.performance.totalPnL)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500">Win Rate</div>
+                        <div className="font-semibold text-white">{agent.performance.winRate}%</div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500">Sharpe</div>
+                        <div className="font-semibold text-white">{agent.performance.sharpeRatio}</div>
+                      </div>
+                      <div>
+                        <div className="text-slate-500">Trades</div>
+                        <div className="font-semibold text-white">{agent.performance.tradesExecuted}</div>
+                      </div>
+                    </div>
+                    
+                    <div className="mt-2 pt-2 border-t border-slate-700">
+                      <div className="text-xs text-slate-400">Last: {agent.lastAction}</div>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Multi-Asset Market Data */}
+          <div className="lg:col-span-2">
+            <Card className="bg-slate-900/50 border-slate-800">
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-sm flex items-center">
+                    <BarChart3 className="h-4 w-4 mr-2 text-green-400" />
+                    Markets
+                  </CardTitle>
+                  <div className="flex space-x-1">
+                    {['all', 'crypto-perp', 'forex', 'stock', 'option'].map(type => (
+                      <Button
+                        key={type}
+                        size="sm"
+                        variant={selectedAssetType === type ? "default" : "ghost"}
+                        className="h-6 px-2 text-xs"
+                        onClick={() => setSelectedAssetType(type)}
+                      >
+                        {type === 'all' ? 'All' : type === 'crypto-perp' ? 'Crypto' : type.charAt(0).toUpperCase() + type.slice(1)}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
               </CardHeader>
               <CardContent>
-                <div className="space-y-4">
-                  {mockAgents.map((agent) => (
-                    <div key={agent.id} className="border border-gray-200 rounded-lg p-4">
-                      <div className="flex items-center justify-between mb-3">
-                        <div className="flex items-center space-x-3">
-                          <h3 className="font-semibold text-gray-900">{agent.name}</h3>
-                          <Badge className={getStatusColor(agent.status)}>
-                            {getStatusIcon(agent.status)}
-                            <span className="ml-1 capitalize">{agent.status}</span>
-                          </Badge>
-                          <Badge variant="outline">{agent.type}</Badge>
-                        </div>
-                        <div className="flex space-x-2">
-                          <Button size="sm" variant="outline">
-                            <Settings className="h-3 w-3" />
-                          </Button>
-                          <Button size="sm" variant={agent.status === 'active' ? 'destructive' : 'default'}>
-                            {agent.status === 'active' ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
-                          </Button>
+                <div className="space-y-2 max-h-96 overflow-y-auto">
+                  {filteredAssets.map((asset) => (
+                    <div key={asset.symbol} className="flex items-center justify-between py-1.5 px-2 rounded bg-slate-800/30 hover:bg-slate-800/50 transition-colors">
+                      <div className="flex items-center space-x-2">
+                        {getAssetIcon(asset.assetType)}
+                        <div>
+                          <div className="font-medium text-sm text-white">{asset.symbol}</div>
+                          <div className="text-xs text-slate-400">{asset.name}</div>
                         </div>
                       </div>
-                      
-                      <p className="text-sm text-gray-600 mb-3">{agent.strategy}</p>
-                      
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                        <div>
-                          <p className="text-gray-500">P&L</p>
-                          <p className={`font-semibold ${agent.performance.totalPnL >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                            {formatCurrency(agent.performance.totalPnL)}
-                          </p>
+                      <div className="text-right">
+                        <div className="font-semibold text-sm text-white">
+                          {asset.assetType === 'forex' ? formatPrice(asset.price, asset.assetType) : formatCurrency(asset.price)}
                         </div>
-                        <div>
-                          <p className="text-gray-500">Win Rate</p>
-                          <p className="font-semibold">{agent.performance.winRate}%</p>
+                        <div className={`text-xs flex items-center ${asset.changePercent >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                          {asset.changePercent >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                          {asset.changePercent >= 0 ? '+' : ''}{asset.changePercent.toFixed(2)}%
                         </div>
-                        <div>
-                          <p className="text-gray-500">Sharpe Ratio</p>
-                          <p className="font-semibold">{agent.performance.sharpeRatio}</p>
-                        </div>
-                        <div>
-                          <p className="text-gray-500">Trades</p>
-                          <p className="font-semibold">{agent.performance.tradesExecuted}</p>
-                        </div>
-                      </div>
-                      
-                      <div className="mt-3 pt-3 border-t border-gray-100">
-                        <p className="text-xs text-gray-500">Last Action:</p>
-                        <p className="text-sm text-gray-700">{agent.lastAction}</p>
                       </div>
                     </div>
                   ))}
@@ -291,115 +564,55 @@ export default function Home() {
               </CardContent>
             </Card>
           </div>
+        </div>
 
-          {/* Market Overview & Quick Stats */}
-          <div className="space-y-6">
-            {/* Market Overview */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <BarChart3 className="h-5 w-5 mr-2 text-green-600" />
-                  Market Overview
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {stocksLoading ? (
-                  <div className="space-y-3">
-                    {[...Array(3)].map((_, i) => (
-                      <div key={i} className="flex justify-between">
-                        <Skeleton className="h-4 w-16" />
-                        <Skeleton className="h-4 w-20" />
-                      </div>
-                    ))}
+        {/* News Feed with Sentiment Analysis */}
+        <Card className="bg-slate-900/50 border-slate-800">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm flex items-center">
+              <Newspaper className="h-4 w-4 mr-2 text-orange-400" />
+              Global News & Sentiment
+              <Badge className="ml-2 bg-orange-500/20 text-orange-400 text-xs">
+                Live Feed
+              </Badge>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {mockNews.map((article) => (
+                <div key={article.id} className="border border-slate-800 rounded-lg p-3 bg-slate-800/30 hover:bg-slate-800/50 transition-colors">
+                  <div className="flex items-start justify-between mb-2">
+                    <Badge className={`${getSentimentColor(article.sentiment)} text-xs`}>
+                      {article.sentiment.toUpperCase()}
+                    </Badge>
+                    <div className="text-xs text-slate-500">
+                      {new Date(article.publishedAt).toLocaleTimeString()}
+                    </div>
                   </div>
-                ) : (
-                  <div className="space-y-3">
-                    {(stocks || [
-                      { symbol: "AAPL", price: 195.85, changePercent: 1.27 },
-                      { symbol: "TSLA", price: 248.50, changePercent: -2.07 },
-                      { symbol: "MSFT", price: 378.90, changePercent: 0.85 }
-                    ]).map((stock: any) => (
-                      <div key={stock.symbol} className="flex items-center justify-between">
-                        <span className="font-medium">{stock.symbol}</span>
-                        <div className="text-right">
-                          <p className="font-semibold">${stock.price}</p>
-                          <p className={`text-sm ${stock.changePercent >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                            {stock.changePercent >= 0 ? '+' : ''}{stock.changePercent.toFixed(2)}%
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Top Performers */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Users className="h-5 w-5 mr-2 text-purple-600" />
-                  Top Performers
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                {tradersLoading ? (
-                  <div className="space-y-3">
-                    {[...Array(3)].map((_, i) => (
-                      <Skeleton key={i} className="h-10 w-full" />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {(traders || []).slice(0, 3).map((trader: Trader, index: number) => (
-                      <div key={trader.id} className="flex items-center justify-between p-2 rounded-lg bg-gray-50">
-                        <div className="flex items-center space-x-2">
-                          <span className="w-6 h-6 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-xs font-semibold">
-                            {index + 1}
-                          </span>
-                          <span className="font-medium text-sm">{trader.name}</span>
-                        </div>
-                        <span className="text-green-600 font-semibold text-sm">
-                          {formatCurrency(trader.pnl)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Risk Metrics */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <AlertTriangle className="h-5 w-5 mr-2 text-orange-600" />
-                  Risk Metrics
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-600">Portfolio VaR</span>
-                    <span className="font-semibold text-red-600">-$12,450</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-600">Max Drawdown</span>
-                    <span className="font-semibold text-orange-600">-8.2%</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-600">Beta to Market</span>
-                    <span className="font-semibold">1.15</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-sm text-gray-600">Leverage Ratio</span>
-                    <span className="font-semibold">2.3x</span>
+                  
+                  <h3 className="font-semibold text-sm text-white mb-1">{article.title}</h3>
+                  <p className="text-xs text-slate-400 mb-2">{article.summary}</p>
+                  
+                  <div className="flex items-center justify-between">
+                    <div className="flex space-x-1">
+                      {article.relatedSymbols.slice(0, 2).map(symbol => (
+                        <Badge key={symbol} variant="outline" className="text-xs border-slate-700 text-slate-300">
+                          {symbol}
+                        </Badge>
+                      ))}
+                    </div>
+                    <div className="flex items-center space-x-1">
+                      <Badge className={`text-xs ${article.impact === 'high' ? 'bg-red-500/20 text-red-400' : article.impact === 'medium' ? 'bg-yellow-500/20 text-yellow-400' : 'bg-green-500/20 text-green-400'}`}>
+                        {article.impact}
+                      </Badge>
+                      <div className="text-xs text-slate-500">{article.source}</div>
+                    </div>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

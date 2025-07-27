@@ -1,6 +1,7 @@
 import { 
   type Trader, 
   type Brokerage, 
+  type AssetData,
   type StockData, 
   type NewsArticle, 
   type ChartData, 
@@ -28,9 +29,9 @@ export interface IStorage {
   listBrokerages(): Promise<Brokerage[]>;
 
   // Market Data
-  getStockData(symbol: string): Promise<StockData | undefined>;
-  listStockData(): Promise<StockData[]>;
-  updateStockData(symbol: string, data: StockData): Promise<void>;
+  getStockData(symbol: string): Promise<AssetData | undefined>;
+  listStockData(): Promise<AssetData[]>;
+  updateStockData(symbol: string, data: AssetData): Promise<void>;
 
   // News
   getNewsArticle(id: string): Promise<NewsArticle | undefined>;
@@ -53,7 +54,7 @@ export interface IStorage {
 export class MemStorage implements IStorage {
   private traders: Map<string, Trader> = new Map();
   private brokerages: Map<string, Brokerage> = new Map();
-  private stockData: Map<string, StockData> = new Map();
+  private stockData: Map<string, AssetData> = new Map();
   private news: Map<string, NewsArticle> = new Map();
   private chartData: Map<string, ChartData> = new Map();
   private portfolios: Map<string, Portfolio> = new Map();
@@ -63,7 +64,7 @@ export class MemStorage implements IStorage {
   }
 
   private initializeData() {
-    // Initialize with sample data for trading dashboard
+    // Initialize with comprehensive multi-asset trading data
     const sampleBrokerages: Brokerage[] = [
       {
         id: "1",
@@ -75,19 +76,31 @@ export class MemStorage implements IStorage {
         tradersCount: 1250,
         totalVolume: 850000000,
         status: "active",
-        features: ["API Trading", "Options", "Futures", "Forex"]
+        features: ["API Trading", "Options", "Futures", "Forex", "Crypto"]
       },
       {
         id: "2", 
-        name: "TD Ameritrade",
-        type: "retail",
-        commissionRate: 0,
-        marginRate: 8.5,
+        name: "Binance",
+        type: "crypto",
+        commissionRate: 0.001,
+        marginRate: 0.02,
         minDeposit: 0,
-        tradersCount: 845,
-        totalVolume: 425000000,
+        tradersCount: 2850,
+        totalVolume: 12500000000,
         status: "active",
-        features: ["Commission-free Stocks", "ETFs", "Research Tools"]
+        features: ["Perpetual Futures", "Spot Trading", "Margin Trading", "DeFi"]
+      },
+      {
+        id: "3",
+        name: "OANDA",
+        type: "forex",
+        commissionRate: 0,
+        marginRate: 0.033,
+        minDeposit: 0,
+        tradersCount: 940,
+        totalVolume: 2800000000,
+        status: "active",
+        features: ["Major Pairs", "Exotics", "CFDs", "MetaTrader"]
       }
     ];
 
@@ -98,10 +111,10 @@ export class MemStorage implements IStorage {
         email: "alex@trader.com",
         brokerage: "Interactive Brokers",
         accountType: "professional",
-        balance: 125000,
-        pnl: 15250,
-        winRate: 68.5,
-        totalTrades: 245,
+        balance: 285000,
+        pnl: 45250,
+        winRate: 73.8,
+        totalTrades: 412,
         status: "active",
         joinDate: "2023-01-15",
         lastActive: new Date().toISOString()
@@ -110,22 +123,95 @@ export class MemStorage implements IStorage {
         id: "2",
         name: "Sarah Chen",
         email: "sarah@trader.com", 
-        brokerage: "TD Ameritrade",
-        accountType: "individual",
-        balance: 85000,
-        pnl: 8750,
-        winRate: 72.3,
-        totalTrades: 156,
+        brokerage: "Binance",
+        accountType: "professional",
+        balance: 195000,
+        pnl: 32150,
+        winRate: 69.2,
+        totalTrades: 287,
         status: "active",
         joinDate: "2023-03-22",
         lastActive: new Date(Date.now() - 300000).toISOString()
+      },
+      {
+        id: "3",
+        name: "Marcus Thompson",
+        email: "marcus@trader.com",
+        brokerage: "OANDA", 
+        accountType: "individual",
+        balance: 125000,
+        pnl: 18750,
+        winRate: 66.4,
+        totalTrades: 156,
+        status: "active",
+        joinDate: "2023-06-10",
+        lastActive: new Date(Date.now() - 600000).toISOString()
       }
     ];
 
-    const sampleStocks: StockData[] = [
+    // Multi-asset data including crypto perps, forex, stocks, and options
+    const sampleAssets: AssetData[] = [
+      // Crypto Perpetual Futures
+      {
+        symbol: "BTCUSDT",
+        name: "Bitcoin Perpetual",
+        assetType: "crypto-perp",
+        price: 43250.80,
+        change: 1420.50,
+        changePercent: 3.39,
+        volume: 2850000000,
+        fundingRate: 0.0001,
+        openInterest: 12500000000,
+        markPrice: 43251.20,
+        indexPrice: 43248.90,
+        lastUpdated: new Date().toISOString()
+      },
+      {
+        symbol: "ETHUSDT",
+        name: "Ethereum Perpetual",
+        assetType: "crypto-perp",
+        price: 2650.45,
+        change: -75.30,
+        changePercent: -2.76,
+        volume: 1650000000,
+        fundingRate: -0.0005,
+        openInterest: 8200000000,
+        markPrice: 2650.78,
+        indexPrice: 2649.12,
+        lastUpdated: new Date().toISOString()
+      },
+      // Forex Pairs
+      {
+        symbol: "EURUSD",
+        name: "Euro/US Dollar",
+        assetType: "forex",
+        price: 1.0845,
+        change: 0.0025,
+        changePercent: 0.23,
+        volume: 850000000,
+        baseCurrency: "EUR",
+        quoteCurrency: "USD",
+        spread: 0.0001,
+        lastUpdated: new Date().toISOString()
+      },
+      {
+        symbol: "GBPJPY",
+        name: "British Pound/Japanese Yen",
+        assetType: "forex",
+        price: 187.42,
+        change: -1.25,
+        changePercent: -0.66,
+        volume: 420000000,
+        baseCurrency: "GBP",
+        quoteCurrency: "JPY",
+        spread: 0.02,
+        lastUpdated: new Date().toISOString()
+      },
+      // Stocks
       {
         symbol: "AAPL",
         name: "Apple Inc.",
+        assetType: "stock",
         price: 195.85,
         change: 2.45,
         changePercent: 1.27,
@@ -141,6 +227,7 @@ export class MemStorage implements IStorage {
       {
         symbol: "TSLA",
         name: "Tesla, Inc.",
+        assetType: "stock",
         price: 248.50,
         change: -5.25,
         changePercent: -2.07,
@@ -151,12 +238,112 @@ export class MemStorage implements IStorage {
         pe: 45.8,
         sector: "Consumer Discretionary",
         lastUpdated: new Date().toISOString()
+      },
+      // Options
+      {
+        symbol: "AAPL250131C00200000",
+        name: "AAPL Call $200 Jan 31",
+        assetType: "option",
+        price: 2.85,
+        change: 0.15,
+        changePercent: 5.56,
+        volume: 1250,
+        underlyingAsset: "AAPL",
+        strikePrice: 200,
+        expirationDate: "2025-01-31",
+        optionType: "call",
+        impliedVolatility: 28.5,
+        delta: 0.65,
+        gamma: 0.012,
+        theta: -0.08,
+        vega: 0.45,
+        lastUpdated: new Date().toISOString()
+      }
+    ];
+
+    // International news with sentiment analysis
+    const sampleNews: NewsArticle[] = [
+      {
+        id: "1",
+        title: "Fed Signals Potential Rate Cut as Inflation Cools",
+        summary: "Federal Reserve officials hint at dovish policy shift amid declining inflation data, boosting market sentiment across asset classes",
+        source: "Reuters",
+        publishedAt: new Date(Date.now() - 300000).toISOString(),
+        url: "https://reuters.com/fed-rate-cut-signals",
+        sentiment: "bullish",
+        sentimentScore: 0.7,
+        impact: "high",
+        relatedSymbols: ["SPY", "EURUSD", "BTCUSDT"],
+        category: "central-bank",
+        region: "us",
+        tags: ["monetary-policy", "inflation", "fed", "dovish"]
+      },
+      {
+        id: "2",
+        title: "China Announces New Crypto Mining Regulations",
+        summary: "Beijing introduces comprehensive framework for regulated cryptocurrency mining operations, providing clarity for institutional investors",
+        source: "Xinhua",
+        publishedAt: new Date(Date.now() - 900000).toISOString(),
+        url: "https://xinhua.com/crypto-mining-regulations",
+        sentiment: "neutral",
+        sentimentScore: 0.1,
+        impact: "medium",
+        relatedSymbols: ["BTCUSDT", "ETHUSDT"],
+        category: "regulatory",
+        region: "asia",
+        tags: ["crypto", "regulation", "china", "mining"]
+      },
+      {
+        id: "3",
+        title: "Tesla Q4 Deliveries Beat Estimates by 12%",
+        summary: "Electric vehicle giant reports record quarterly deliveries exceeding analyst expectations, driving options activity surge",
+        source: "Bloomberg",
+        publishedAt: new Date(Date.now() - 1200000).toISOString(),
+        url: "https://bloomberg.com/tesla-q4-deliveries",
+        sentiment: "bullish",
+        sentimentScore: 0.8,
+        impact: "high",
+        relatedSymbols: ["TSLA"],
+        category: "earnings",
+        region: "us",
+        tags: ["earnings", "ev", "deliveries", "beat-estimates"]
+      },
+      {
+        id: "4",
+        title: "ECB Maintains Hawkish Stance Despite Economic Slowdown",
+        summary: "European Central Bank officials emphasize continued commitment to fighting inflation despite mounting recession fears",
+        source: "Financial Times",
+        publishedAt: new Date(Date.now() - 1800000).toISOString(),
+        url: "https://ft.com/ecb-hawkish-stance",
+        sentiment: "bearish",
+        sentimentScore: -0.4,
+        impact: "medium",
+        relatedSymbols: ["EURUSD", "GBPEUR"],
+        category: "central-bank",
+        region: "europe",
+        tags: ["ecb", "inflation", "hawkish", "recession"]
+      },
+      {
+        id: "5",
+        title: "Bank of Japan Intervenes in Forex Market",
+        summary: "BOJ conducts surprise currency intervention to strengthen yen amid concerns over rapid depreciation against major currencies",
+        source: "Nikkei",
+        publishedAt: new Date(Date.now() - 2400000).toISOString(),
+        url: "https://nikkei.com/boj-intervention",
+        sentiment: "neutral",
+        sentimentScore: 0.2,
+        impact: "high",
+        relatedSymbols: ["USDJPY", "GBPJPY", "EURJPY"],
+        category: "central-bank",
+        region: "asia",
+        tags: ["boj", "intervention", "yen", "currency"]
       }
     ];
 
     sampleBrokerages.forEach(b => this.brokerages.set(b.id, b));
     sampleTraders.forEach(t => this.traders.set(t.id, t));
-    sampleStocks.forEach(s => this.stockData.set(s.symbol, s));
+    sampleAssets.forEach(s => this.stockData.set(s.symbol, s));
+    sampleNews.forEach(n => this.news.set(n.id, n));
   }
 
   // Traders
@@ -204,15 +391,15 @@ export class MemStorage implements IStorage {
   }
 
   // Market Data
-  async getStockData(symbol: string): Promise<StockData | undefined> {
+  async getStockData(symbol: string): Promise<AssetData | undefined> {
     return this.stockData.get(symbol);
   }
 
-  async listStockData(): Promise<StockData[]> {
+  async listStockData(): Promise<AssetData[]> {
     return Array.from(this.stockData.values());
   }
 
-  async updateStockData(symbol: string, data: StockData): Promise<void> {
+  async updateStockData(symbol: string, data: AssetData): Promise<void> {
     this.stockData.set(symbol, data);
   }
 
@@ -258,24 +445,24 @@ export class MemStorage implements IStorage {
   // Dashboard Metrics
   async getDashboardMetrics(): Promise<DashboardMetrics> {
     const traders = await this.listTraders();
-    const stocks = await this.listStockData();
+    const assets = await this.listStockData();
     
     return {
       totalTraders: traders.length,
       activeTraders: traders.filter(t => t.status === 'active').length,
-      activeAgents: 2, // Mock data - would be calculated from agents
-      totalVolume: stocks.reduce((sum, s) => sum + s.volume, 0),
+      activeAgents: 3, // Crypto Momentum Master, Forex Carry Trader, Options Gamma Scalper
+      totalVolume: assets.reduce((sum, s) => sum + s.volume, 0),
       totalPnL: traders.reduce((sum, t) => sum + t.pnl, 0),
       avgWinRate: traders.reduce((sum, t) => sum + t.winRate, 0) / traders.length,
       topPerformers: traders
         .sort((a, b) => b.pnl - a.pnl)
         .slice(0, 3)
         .map(t => t.name),
-      topAgents: ["Momentum Master", "Mean Reversion Pro"],
+      topAgents: ["Crypto Momentum Master", "Forex Carry Trader", "Options Gamma Scalper"],
       marketStatus: "open",
       riskMetrics: {
-        portfolioVaR: -12450,
-        totalExposure: 850000,
+        portfolioVaR: -28450,
+        totalExposure: 1850000,
         leverageRatio: 2.3,
         betaToMarket: 1.15
       },
